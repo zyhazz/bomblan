@@ -210,7 +210,7 @@ function Client:update(dt)
   end
   if self.world then
     self.acc = math.min(self.acc + dt, 0.25)
-    while self.acc >= TICK do
+    while self.acc >= TICK - 1e-6 do
       self.acc = self.acc - TICK
       self:tick()
     end

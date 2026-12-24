@@ -43,12 +43,15 @@ function Server:humans()
   return n
 end
 
+function Server:maxBots() return P.MAX - self:humans() end
+
 -- Keeps the number of bot slots equal to what the host asked for, within the
 -- room left by humans. Only between matches.
 function Server:fillBots()
   local st = self.state
   if st.phase ~= "lobby" then return end
-  local want = math.min(st.bots, P.MAX - self:humans())
+  st.bots = math.min(st.bots, self:maxBots())
+  local want = st.bots
   local have = {}
   for k, p in ipairs(st.slots) do if p.bot then have[#have + 1] = k end end
   while #have > want do table.remove(st.slots, table.remove(have)) end
@@ -244,7 +247,7 @@ function Server:update(dt)
   self:service()
   if self.world then
     self.acc = math.min(self.acc + dt, 0.25)
-    while self.acc >= TICK do
+    while self.acc >= TICK - 1e-6 do
       self.acc = self.acc - TICK
       self:tick()
     end

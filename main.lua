@@ -16,8 +16,20 @@ function love.load()
   if dev then dev.start() end
 end
 
+-- Frame times wobble around 1/60 s. Fed straight to the 60 Hz simulation that
+-- gives frames with zero or two steps, seen as stutter while walking. Treat
+-- those frames as exactly one step and pay the difference back when it adds up.
+local STEP, debt = 1 / 60, 0
+local function steady(dt)
+  if math.abs(dt - STEP) > 0.005 then return math.min(dt, 0.1) end
+  debt = debt + dt - STEP
+  if debt > STEP then debt = debt - STEP; return 2 * STEP end
+  if debt < -STEP then debt = debt + STEP; return 0 end
+  return STEP
+end
+
 function love.update(dt)
-  dt = math.min(dt, 0.1)
+  dt = steady(dt)
   Input.update()
   if dev then dev.update(dt) end
   -- Select + Start leaves the game from anywhere

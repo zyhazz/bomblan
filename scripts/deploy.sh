@@ -11,6 +11,7 @@ SSH="ssh -o ConnectTimeout=8"
 one() {
   # COPYFILE_DISABLE keeps macOS from adding "._" files
   COPYFILE_DISABLE=1 tar -C dist/pack -cf - BombLAN | $SSH "root@$1" '
+    pidof love >/dev/null && { echo "a game is open; close it first"; exit 1; }
     D=/run/muos/storage/application
     [ -d "$D" ] || D=/mnt/mmc/MUOS/application
     [ -d "$D" ] || { echo "application folder not found"; exit 1; }

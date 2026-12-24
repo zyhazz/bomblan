@@ -18,8 +18,8 @@ function M.new()
         change = function() s:set("mode", st "mode" == "dm" and "last" or "dm") end },
       { label = "Mapa", value = function() return Map.SIZES[st "size"].name end,
         change = function() s:set("size", st "size" % #Map.SIZES + 1) end },
-      { label = "Bots", value = function() return tostring(st "bots") end,
-        change = function(d) s:set("bots", (st "bots" + d) % 8) end },
+      { label = "Bots", value = function() return st "bots" .. " de " .. s:maxBots() end,
+        change = function(d) s:set("bots", (st "bots" + d) % (s:maxBots() + 1)) end },
       { label = "Rodadas", off = function() return st "mode" == "dm" end,
         value = function() return st "mode" == "dm" and "5 min" or "melhor de " .. st "rounds" end,
         change = function(d)

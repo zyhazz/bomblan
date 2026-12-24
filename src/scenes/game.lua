@@ -57,7 +57,11 @@ function M:effects(w)
     end
   end
   for _, e in ipairs(list) do
-    if e.t == "tile" then self.mapDirty = true end
+    if e.t == "tile" then
+      Hud.tile(w.map, e.i)
+      local x, y = w.map:xy(e.i)
+      if self.bx and x >= self.bx and x <= self.bx + 20 and y >= self.by and y <= self.by + 15 then self.mapDirty = true end
+    end
     if e.t == "start" then
       self.cx, self.watch, self.parts, self.feed, self.hurryAt = nil, nil, {}, {}, nil
       self.miniLeft = false
@@ -194,8 +198,9 @@ function M:draw()
   table.sort(order, function(a, b) return a.y == b.y and a.id < b.id or a.y < b.y end)
   for _, p in ipairs(order) do
     if p.shield <= 0 or blink % 2 == 0 then
-      S.draw("shadow", p.x - 16, p.y - 16)
-      S.robot(p.id, p.dir, p.moving, p.x - 20, p.y - 28, 2.5, self.t)
+      local x, y = floor(p.x + .5), floor(p.y + .5)
+      S.draw("shadow", x - 16, y - 16)
+      S.robot(p.id, p.dir, p.moving, x - 20, y - 28, 2.5, self.t)
     end
   end
   for _, q in ipairs(self.parts) do

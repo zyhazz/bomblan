@@ -9,26 +9,38 @@ local function clock(ticks)
   return ("%d:%02d"):format(floor(s / 60), s % 60)
 end
 
--- The minimap is a small texture, repainted a few times per second.
+-- The minimap is a small texture. Painting all of it takes several
+-- milliseconds on the handhelds, so after the first time only the tiles that
+-- changed are painted (Hud.tile), and uploads are limited to 5 per second.
 local mini = {}
+local function paint(m, i)
+  local t = m.tiles[i]
+  local x, y = (i - 1) % m.w, floor((i - 1) / m.w)
+  if t == 1 then mini.data:setPixel(x, y, .42, .45, .56, .9)
+  elseif t == 2 then mini.data:setPixel(x, y, .50, .36, .22, .8)
+  else mini.data:setPixel(x, y, .10, .15, .16, .75) end
+end
+function Hud.tile(map, i)
+  if mini.map == map then paint(map, i); mini.dirty = true end
+end
+
 local function minimap(game, w, me)
   local g, m = love.graphics, w.map
-  if mini.w ~= m.w or mini.h ~= m.h then
-    mini = { w = m.w, h = m.h, data = love.image.newImageData(m.w, m.h) }
-    mini.img = g.newImage(mini.data)
-    mini.img:setFilter("nearest", "nearest")
-  end
-  if not mini.at or game.t - mini.at > .25 or game.t < mini.at then
-    mini.at = game.t
-    for i = 1, m.w * m.h do
-      local t = m.tiles[i]
-      local x, y = (i - 1) % m.w, floor((i - 1) / m.w)
-      if w.flames[i] then mini.data:setPixel(x, y, 1, .6, .15, 1)
-      elseif t == 1 then mini.data:setPixel(x, y, .42, .45, .56, .9)
-      elseif t == 2 then mini.data:setPixel(x, y, .50, .36, .22, .8)
-      else mini.data:setPixel(x, y, .10, .15, .16, .75) end
+  if mini.map ~= m then
+    if mini.w ~= m.w or mini.h ~= m.h then
+      mini = { w = m.w, h = m.h, data = love.image.newImageData(m.w, m.h) }
     end
+    mini.map = m
+    for i = 1, m.w * m.h do paint(m, i) end
+    if mini.img then mini.img:replacePixels(mini.data)
+    else
+      mini.img = g.newImage(mini.data)
+      mini.img:setFilter("nearest", "nearest")
+    end
+    mini.dirty, mini.at = false, game.t
+  elseif mini.dirty and game.t - mini.at > .2 then
     mini.img:replacePixels(mini.data)
+    mini.dirty, mini.at = false, game.t
   end
   local k = 2
   local x0, y0 = 640 - m.w * k - 6, 480 - m.h * k - 6
@@ -44,6 +56,11 @@ local function minimap(game, w, me)
   if game.miniLeft then x0 = 6 end
   g.setColor(1, 1, 1, .85)
   g.draw(mini.img, x0, y0, 0, k, k)
+  g.setColor(1, .6, .15)
+  for i in pairs(w.flames) do
+    local x, y = m:xy(i)
+    S.draw("white", x0 + x * k, y0 + y * k, .125)
+  end
   g.setColor(1, 1, 1, .35)
   g.rectangle("line", x0 + game.cx / 32 * k, y0 + game.cy / 32 * k, 20 * k, 14 * k)
   for _, p in pairs(w.players) do
