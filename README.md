@@ -24,9 +24,32 @@ Modos: **Último vivo** (a arena fecha após 2 min, melhor de N rodadas) e
 **Mata-mata** (5 min, com retorno em 3 s). Se o host sair, a sala acaba.
 
 ## Instalar
-- **Por SSH:** `SSHPASS=<senha> scripts/deploy.sh <ip> [<ip>...]`
-- **Manual:** copie `dist/BombLAN-<versão>.muxapp` para a pasta `ARCHIVE` do
-  cartão e instale pelo Archive Manager.
+Baixe a última versão em [Releases](https://github.com/zyhazz/bomblan/releases).
+
+### Pelo cartão SD
+1. Baixe o arquivo `BombLAN-<versão>.muxapp`. Não descompacte.
+2. Desligue o aparelho, tire o cartão e abra-o no computador.
+3. Copie o arquivo para a pasta `ARCHIVE`, na raiz da partição onde fica a pasta `MUOS`.
+4. Coloque o cartão de volta e ligue o aparelho.
+5. Abra **Aplicativos > Gerenciador de Pacotes** (*Applications > Archive Manager*) e escolha o BombLAN.
+6. Quando terminar, abra **Aplicativos > BombLAN**.
+
+### Pela rede (SSH)
+Com o SSH ligado no aparelho, troque o passo do cartão por este comando:
+
+```sh
+scp BombLAN-<versão>.muxapp root@<ip-do-aparelho>:/mnt/mmc/ARCHIVE/
+```
+
+Depois siga a partir do passo 5.
+
+### Atualizar e remover
+- **Atualizar:** feche o jogo e instale a versão nova por cima. Nome e opções são mantidos.
+  Todos os aparelhos devem usar a mesma versão.
+- **Remover:** apague a pasta `MUOS/application/BombLAN` do cartão.
+
+### Direto do código
+`SSHPASS=<senha> scripts/deploy.sh <ip> [<ip>...]` gera o pacote e instala em vários aparelhos de uma vez.
 
 Problemas? Veja `bomblan.log` na pasta do app.
 
