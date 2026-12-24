@@ -1,0 +1,7 @@
+dist/
+runtime/out/
+devices.txt
+save/
+*.log
+.DS_Store
+shots/
