@@ -3,6 +3,13 @@
 Jogo de bombas em rede local, para até 8 jogadores (pessoas e bots), em mapas
 grandes que rolam. App nativo para Anbernic com MustardOS (muOS).
 
+| | |
+|:---:|:---:|
+| ![Menu inicial do BombLAN](docs/menu.png) | ![Sala com oito jogadores, entre pessoas e bots](docs/sala.png) |
+| Menu | Sala |
+| ![Partida com uma explosão em cruz e itens no chão](docs/partida.png) | ![Paredes ocupando as bordas da arena](docs/arena-fechando.png) |
+| Partida | Arena fechando no modo Último vivo |
+
 Testado em RG40XX H (2601.0 Jacaranda) e RG35XX H (2508.4 Loose Goose).
 
 ## Jogar
