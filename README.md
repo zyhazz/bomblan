@@ -1,5 +1,7 @@
 # BombLAN
 
+**Português** | [English](README.en.md) | [Español](README.es.md)
+
 Jogo de bombas em rede local, para até 8 jogadores (pessoas e bots), em mapas
 grandes que rolam. App nativo para Anbernic com MustardOS (muOS).
 
@@ -25,7 +27,12 @@ Testado em RG40XX H (2601.0 Jacaranda) e RG35XX H (2508.4 Loose Goose).
 | B | voltar |
 | Start | menu da partida |
 | L / R | trocar quem você assiste |
+| X ou Y | apagar letra, na tela do nome |
 | Select + Start | sair do jogo |
+
+Idiomas: português, inglês e espanhol. Na primeira vez o jogo segue o idioma do
+muOS; para trocar, vá em **Opções > Idioma**. Cada aparelho usa o seu, mesmo
+estando na mesma sala.
 
 Modos: **Último vivo** (a arena fecha após 2 min, melhor de N rodadas) e
 **Mata-mata** (5 min, com retorno em 3 s). Se o host sair, a sala acaba.
@@ -65,11 +72,12 @@ Problemas? Veja `bomblan.log` na pasta do app.
 |---|---|
 | `scripts/build_runtime.sh` | compila LÖVE 11.5 e LuaJIT para aarch64 (uma vez) |
 | `scripts/build.sh` | gera o `.muxapp` |
-| `scripts/test.sh` | testes da simulação, dos bots e da rede |
+| `scripts/test.sh` | testes da simulação, dos bots, da rede e das traduções |
 | `scripts/smoke.sh` | jogo completo em vários containers, com capturas em `shots/` (`MODE=last` para uma partida até o fim) |
 | `scripts/device_test.sh <host> <cliente>` | partida automática entre dois aparelhos, com FPS e atraso |
 | `scripts/dev.sh [n]` | abre n janelas, se houver LÖVE no computador |
 
 `src/sim` é Lua puro e roda só no host; `src/net` cuida de salas e
 sincronização; `src/scenes` e `src/ui` são a interface. Ao mudar mensagens da
-rede, aumente `P.VERSION` em `src/net/protocol.lua`.
+rede, aumente `P.VERSION` em `src/net/protocol.lua`. As traduções ficam em
+`src/lang.lua`: o texto em português é a chave (`L "Criar sala"`).
