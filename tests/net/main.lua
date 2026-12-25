@@ -1,4 +1,4 @@
--- love tests/net <protocol|clean|lossy|lobby>. Real ENet sockets on localhost.
+-- love tests/net <protocol|clean|lossy|lobby|edit>. Real ENet sockets on localhost.
 package.path = love.filesystem.getSource() .. "/../../?.lua;" .. package.path
 local P = require "src.net.protocol"
 local Server = require "src.net.server"
@@ -146,6 +146,42 @@ function T.lobby()
   local f = Client.new("127.0.0.1", 47999, "Só")
   pump({ f }, 7); assert(f.error)
   print("ok  lobby, bots, late join, leave, version, host exit")
+end
+
+-- name entry: deleting letters through the real button path
+function T.edit()
+  local Input, Edit = require "src.ui.input", require "src.scenes.edit"
+  local got
+  local function case(value, cursor, dels, want, at)
+    local e = Edit.new("Seu nome", value, "name", function(v) got = v end)
+    e.i = cursor
+    for _ = 1, dels do
+      Input.pad("x", true); Input.update(); e:update(0)
+      Input.pad("x", false); Input.update(); e:update(0)
+    end
+    local name = table.concat(e.ch)
+    assert(#e.ch == 10 and name:match("^(.-) *$") == want and e.i == at, ("%s: '%s' cursor %d"):format(value, name, e.i))
+    return e
+  end
+  case("DIEGO", 2, 1, "DEGO", 2)
+  case("DIEGO", 5, 2, "DIE", 4)
+  case("DIEGO", 10, 1, "DIEG", 5)
+  case("ANA BIA", 4, 1, "ANABIA", 4)
+  case("ABCDEFGHIJ", 10, 1, "ABCDEFGHI", 10)
+  local e = case("DIEGO", 1, 7, "", 1)
+  Input.hit = { a = true }; e:update(0)
+  assert(e.msg and not got, "empty name refused")
+  -- an address has fixed places: nothing to delete
+  local ip = Edit.new("IP", "192.168.001.010", "ip", function() end)
+  Input.hit = { del = true }; ip:update(0)
+  assert(table.concat(ip.ch) == "192.168.001.010")
+  -- holding the button repeats
+  local n = 0
+  Input.pad("y", true)
+  for _ = 1, 60 do Input.update(); if Input.hit.del then n = n + 1 end; love.timer.sleep(.01) end
+  Input.pad("y", false); Input.update()
+  assert(n >= 3, "repeat " .. n)
+  print("ok  name entry")
 end
 
 function love.load(args)

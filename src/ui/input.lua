@@ -1,13 +1,14 @@
 -- Turns keyboard, gamepad, hat and stick into the same set of buttons.
--- down[b]: held; hit[b]: pressed this frame (with repeat for directions).
+-- down[b]: held; hit[b]: pressed this frame (with repeat for directions and del).
 local Config = require "src.config"
 local Input = { down = {}, hit = {}, order = {}, last = "-", held = {} }
 local pressed, since = {}, {}
 local DIRS = { left = 1, right = 2, up = 3, down = 4 }
+local REPEAT = { left = true, right = true, up = true, down = true, del = true }
 
 local KEYS = { left = "left", right = "right", up = "up", down = "down", z = "a", space = "a", ["return"] = "a",
-  x = "b", backspace = "b", escape = "start", tab = "select", q = "l", e = "r" }
-local PAD = { a = "a", b = "b", dpleft = "left", dpright = "right", dpup = "up", dpdown = "down", start = "start", back = "select",
+  x = "b", backspace = "del", delete = "del", escape = "start", tab = "select", q = "l", e = "r" }
+local PAD = { a = "a", b = "b", x = "del", y = "del", dpleft = "left", dpright = "right", dpup = "up", dpdown = "down", start = "start", back = "select",
   leftshoulder = "l", rightshoulder = "r" }
 
 local function set(src, b, on)
@@ -28,7 +29,7 @@ function Input.raw(j, b, on)
   if j:isGamepad() then return end
   if on then Input.last = "botão " .. b end
   -- button numbers of "muOS-Keys", in case SDL has no mapping for it
-  local x = ({ [4] = "a", [5] = "b", [8] = "l", [9] = "r", [10] = "select", [11] = "start" })[b]
+  local x = ({ [4] = "a", [5] = "b", [6] = "del", [7] = "del", [8] = "l", [9] = "r", [10] = "select", [11] = "start" })[b]
   if Config.swap and (x == "a" or x == "b") then x = x == "a" and "b" or "a" end
   if x then set("j" .. b, x, on) end
 end
@@ -73,7 +74,7 @@ function Input.update()
       since[b] = t + 0.35
       Input.hit[b] = true
       if DIRS[b] then table.insert(Input.order, 1, b) end
-    elseif DIRS[b] and t > since[b] then
+    elseif REPEAT[b] and t > since[b] then
       since[b] = t + 0.09
       Input.hit[b] = true
     end

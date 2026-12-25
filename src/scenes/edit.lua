@@ -14,6 +14,15 @@ function M.new(title, value, kind, done)
   for c in value:gmatch(".") do self.ch[#self.ch + 1] = c end
   return self
 end
+-- Removes the letter under the cursor and closes the gap; past the end of the
+-- text it removes the last letter, like backspace.
+function M:erase()
+  local last = #table.concat(self.ch):match("^(.-) *$")
+  if last == 0 then self.i = 1; return end
+  self.i = math.min(self.i, last)
+  table.remove(self.ch, self.i)
+  self.ch[#self.ch + 1] = " "
+end
 function M:update(dt)
   self.t = self.t + dt
   local n = #self.ch
@@ -29,6 +38,7 @@ function M:update(dt)
     p = (p + d) % #set + 1
     self.ch[self.i] = set:sub(p, p)
   end
+  if Input.hit.del and self.kind == "name" then self:erase(); self.msg = nil end
   if Input.hit.b then return self.done(nil) end
   if Input.hit.a or Input.hit.start then
     local v = table.concat(self.ch)
@@ -59,6 +69,7 @@ function M:draw()
     S.text(c == " " and "_" or c, x, 214, "l", w, "center")
   end
   if self.msg then S.text(self.msg, 0, 330, "m", 640, "center", { 1, .55, .45 }) end
-  U.hint("Direcional escolhe    A confirma    B cancela")
+  U.hint(self.kind == "name" and "Direcional escolhe    X apaga    A confirma    B cancela"
+    or "Direcional escolhe    A confirma    B cancela")
 end
 return M
