@@ -1,4 +1,4 @@
--- love tests/net <protocol|clean|lossy|lobby|edit>. Real ENet sockets on localhost.
+-- love tests/net <protocol|clean|lossy|lobby|edit|config>. Real ENet sockets on localhost.
 package.path = love.filesystem.getSource() .. "/../../?.lua;" .. package.path
 local P = require "src.net.protocol"
 local Server = require "src.net.server"
@@ -182,6 +182,26 @@ function T.edit()
   Input.pad("y", false); Input.update()
   assert(n >= 3, "repeat " .. n)
   print("ok  name entry")
+end
+
+function T.config()
+  local file
+  love.filesystem.read = function() return file end
+  love.filesystem.write = function(_, s) file = s end
+  local function fresh() package.loaded["src.config"] = nil; package.loaded["src.lang"] = nil; return require "src.config" end
+  local C = fresh(); C.load()
+  assert(C.name:match("^JOGADOR%d%d$") and C.lang == nil)
+  local n = C.name:sub(-2)
+  C.save(); assert(not file:match("lang="), "not chosen yet")
+  C.setLang("en"); C.save()
+  C = fresh(); C.load()
+  assert(C.lang == "en" and C.name == "PLAYER" .. n and require("src.lang").current == "en")
+  C.name = "ANA"; C.setLang("es"); C.save()
+  C = fresh(); C.load()
+  assert(C.name == "ANA" and C.lang == "es")
+  file = "name=ANA\nlang=xx"; C = fresh(); C.load()
+  assert(require("src.lang").current == "pt", "unknown language ignored")
+  print("ok  preferences")
 end
 
 function love.load(args)

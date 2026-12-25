@@ -53,6 +53,9 @@ SETUP_SDL_ENVIRONMENT retro
 # The device's own libraries come first; bin/fallback only fills the gaps.
 export LD_LIBRARY_PATH="$BIN/libs:${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/usr/lib:/lib:$BIN/fallback"
 export BL_FULLSCREEN=1
+# first run follows the language of the system
+BL_LANG="$(GET_VAR "config" "settings/general/language" 2>/dev/null)"
+export BL_LANG
 
 chmod +x "$BIN/love" 2>/dev/null
 {

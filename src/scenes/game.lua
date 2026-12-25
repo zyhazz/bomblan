@@ -1,5 +1,6 @@
 local S = require "src.ui.sprites"
 local U = require "src.ui.widgets"
+local L = require "src.lang"
 local Scene = require "src.scene"
 local Input = require "src.ui.input"
 local Audio = require "src.ui.audio"
@@ -36,7 +37,7 @@ function M:target(w)
 end
 
 function M:name(id)
-  for _, p in ipairs(Scene.session.state.slots) do if p.id == id then return p.name end end
+  for _, p in ipairs(Scene.session.state.slots) do if p.id == id then return L.who(p) end end
   return "?"
 end
 
@@ -82,10 +83,10 @@ function M:effects(w)
       local p = w.players[e.id]
       if p then burst(p.x, p.y, 22, S.colors[(e.id - 1) % 8 + 1], 190) end
       if e.id == s.me then self.diedAt = self.t; Audio.play("die") else Audio.play("die", .35) end
-      local text = e.killer == e.id and self:name(e.id) .. " se explodiu"
-        or e.killer == 0 and p and w.map.tiles[w.map:at(p.x, p.y)] == 1 and "A parede pegou " .. self:name(e.id)
-        or e.killer == 0 and self:name(e.id) .. " saiu da arena"
-        or self:name(e.killer) .. " explodiu " .. self:name(e.id)
+      local text = e.killer == e.id and L "%s se explodiu":format(self:name(e.id))
+        or e.killer == 0 and p and w.map.tiles[w.map:at(p.x, p.y)] == 1 and L "A parede pegou %s":format(self:name(e.id))
+        or e.killer == 0 and L "%s saiu da arena":format(self:name(e.id))
+        or L "%s explodiu %s":format(self:name(e.killer), self:name(e.id))
       table.insert(self.feed, 1, { text = text, t = self.t })
       self.feed[5] = nil
     elseif e.t == "hurry" then Audio.play("hurry"); self.hurryAt = self.t
@@ -97,8 +98,8 @@ function M:update(dt)
   self.t = self.t + dt
   local s = Scene.session
   if Input.hit.start then self.menu = not self.menu and U.list {
-    { label = "Continuar", ok = function() self.menu = nil end },
-    { label = s.isHost and "Fechar a sala" or "Sair da sala", ok = function() self.quit = true end },
+    { label = L "Continuar", ok = function() self.menu = nil end },
+    { label = s.isHost and L "Fechar a sala" or L "Sair da sala", ok = function() self.quit = true end },
   } or nil end
   local ph = s.state.phase
   if self.menu then
@@ -150,7 +151,7 @@ function M:draw()
   local w = s and s:view()
   if not w or not self.cx then
     U.background(self.t)
-    return S.text("Carregando...", 0, 210, "l", 640, "center")
+    return S.text(L "Carregando...", 0, 210, "l", 640, "center")
   end
   local map, tiles = w.map, w.map.tiles
   local ox = floor(self.cx + (love.math.random() - .5) * self.shake + .5)

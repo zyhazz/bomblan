@@ -1,6 +1,7 @@
 -- Rooms found on the network, plus typing the address by hand.
 local S = require "src.ui.sprites"
 local U = require "src.ui.widgets"
+local L = require "src.lang"
 local Scene = require "src.scene"
 local Input = require "src.ui.input"
 local Config = require "src.config"
@@ -28,16 +29,16 @@ function M:refresh()
   local old = self.list.items[self.list.i]
   local items = {}
   for _, r in ipairs(self.finder:list()) do
-    local why = r.version ~= P.VERSION and "outra versão" or r.phase ~= "lobby" and "jogando"
-    items[#items + 1] = { key = r.key, label = r.name, off = r.version ~= P.VERSION,
+    local why = r.version ~= P.VERSION and L "outra versão" or r.phase ~= "lobby" and L "jogando"
+    items[#items + 1] = { key = r.key, label = L.room(r.name), off = r.version ~= P.VERSION,
       value = function() return (why and why .. "  " or "") .. r.players .. "/" .. r.max end,
       ok = function()
         if r.version ~= P.VERSION then self.msg = "Essa sala usa outra versão do jogo"
         else self.msg = M.join(r.ip, r.port) end
       end }
   end
-  items[#items + 1] = { key = "ip", label = "Digitar endereço IP", ok = function()
-    Scene.go("edit", "Endereço IP do host", Config.ip, "ip", function(v)
+  items[#items + 1] = { key = "ip", label = L "Digitar endereço IP", ok = function()
+    Scene.go("edit", L "Endereço IP do host", Config.ip, "ip", function(v)
       if not v then return Scene.go("rooms") end
       Config.ip = v; Config.save()
       local err = M.join((v:gsub("%d+", function(d) return tostring(tonumber(d)) end)), P.PORT)
@@ -58,15 +59,15 @@ function M:update(dt)
 end
 function M:draw()
   U.background(self.t)
-  S.text("Salas na rede", 0, 34, "l", 640, "center")
+  S.text(L "Salas na rede", 0, 34, "l", 640, "center")
   U.panel(50, 92, 540, 330)
   self.list:draw(62, 108, 516)
   if #self.list.items == 1 then
-    S.text("Procurando salas" .. ("."):rep(math.floor(self.t * 2) % 4), 0, 220, "m", 640, "center", { .8, .84, .95 })
-    S.text("Os aparelhos precisam estar no mesmo Wi-Fi.", 0, 254, "s", 640, "center", { .7, .74, .85 })
+    S.text(L "Procurando salas" .. ("."):rep(math.floor(self.t * 2) % 4), 0, 220, "m", 640, "center", { .8, .84, .95 })
+    S.text(L "Os aparelhos precisam estar no mesmo Wi-Fi.", 0, 254, "s", 640, "center", { .7, .74, .85 })
   end
-  local msg = self.msg or self.finder.err and ("Busca indisponível: " .. self.finder.err)
-  if msg then S.text(msg, 50, 390, "s", 540, "center", { 1, .55, .45 }) end
-  U.hint("A entra    B volta")
+  local msg = self.msg or self.finder.err and L "Busca indisponível: %s":format(self.finder.err)
+  if msg then S.text(L(msg), 50, 390, "s", 540, "center", { 1, .55, .45 }) end
+  U.hint(L "A entra    B volta")
 end
 return M

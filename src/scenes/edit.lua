@@ -1,6 +1,7 @@
 -- Arcade-style text entry with the d-pad. kind: "name" or "ip".
 local S = require "src.ui.sprites"
 local U = require "src.ui.widgets"
+local L = require "src.lang"
 local Scene = require "src.scene"
 local Input = require "src.ui.input"
 local M = {}
@@ -43,10 +44,10 @@ function M:update(dt)
   if Input.hit.a or Input.hit.start then
     local v = table.concat(self.ch)
     if self.kind == "ip" then
-      for q in v:gmatch("%d+") do if tonumber(q) > 255 then self.msg = "Cada parte vai até 255"; return end end
+      for q in v:gmatch("%d+") do if tonumber(q) > 255 then self.msg = L "Cada parte vai até 255"; return end end
     else
       v = v:match("^%s*(.-)%s*$")
-      if v == "" then self.msg = "Escreva um nome"; return end
+      if v == "" then self.msg = L "Escreva um nome"; return end
     end
     self.done(v)
   end
@@ -69,7 +70,7 @@ function M:draw()
     S.text(c == " " and "_" or c, x, 214, "l", w, "center")
   end
   if self.msg then S.text(self.msg, 0, 330, "m", 640, "center", { 1, .55, .45 }) end
-  U.hint(self.kind == "name" and "Direcional escolhe    X apaga    A confirma    B cancela"
-    or "Direcional escolhe    A confirma    B cancela")
+  U.hint(self.kind == "name" and L "Direcional escolhe    X apaga    A confirma    B cancela"
+    or L "Direcional escolhe    A confirma    B cancela")
 end
 return M

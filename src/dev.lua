@@ -11,6 +11,7 @@ for v in (E "BL_SHOT" or ""):gmatch("[%d%.]+") do shots[#shots + 1] = tonumber(v
 function D.config(c)
   c.name = E "BL_NAME" or "DEV"
   c.save = function() end
+  c.setLang(require("src.lang").detect(E "BL_LANG"))
 end
 -- BL_PROF=1: time per frame spent in each part, and how evenly things move
 function D.profile()
@@ -95,7 +96,7 @@ function D.start()
     require("src.scenes.menu").host { mode = E "BL_MODE", bots = tonumber(E "BL_BOTS" or 0), seed = tonumber(E "BL_SEED" or 11),
       size = tonumber(E "BL_SIZE" or 2), rounds = tonumber(E "BL_ROUNDS" or 3) }
   elseif mode == "join" then Scene.go("rooms")
-  elseif mode == "edit" then Scene.go("edit", "Seu nome", "DIEGO", "name", function() end)
+  elseif mode == "edit" then Scene.go("edit", require "src.lang" "Seu nome", "DIEGO", "name", function() end)
   elseif mode ~= "menu" then Scene.go(mode) end
 end
 function D.update(dt)

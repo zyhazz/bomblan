@@ -1,5 +1,6 @@
 local S = require "src.ui.sprites"
 local U = require "src.ui.widgets"
+local L = require "src.lang"
 local World = require "src.sim.world"
 local Hud = {}
 local floor = math.floor
@@ -87,19 +88,20 @@ local function scoreboard(game, w, s)
   local h = 118 + #rows * 34
   local y = 240 - h / 2 + 10
   U.panel(120, y, 400, h)
-  local title = st.winner > 0 and game:name(st.winner) .. (st.phase == "match" and " é o campeão!" or " venceu!") or "Empate!"
-  S.text(title, 120, y + 12, "l", 400, "center", { 1, .83, .25 })
-  S.text(dm and "mortes" or "vitórias", 410, y + 54, "s", 96, "right", { .7, .74, .85 })
-  S.text("abates", 300, y + 54, "s", 100, "right", { .7, .74, .85 })
+  local title = st.winner > 0 and L(st.phase == "match" and "%s é o campeão!" or "%s venceu!"):format(game:name(st.winner)) or L "Empate!"
+  local fits = S.fonts.l:getWidth(title) <= 390 -- long names use the smaller font
+  S.text(title, 120, y + (fits and 12 or 18), fits and "l" or "m", 400, "center", { 1, .83, .25 })
+  S.text(dm and L "mortes" or L "vitórias", 410, y + 54, "s", 96, "right", { .7, .74, .85 })
+  S.text(L "abates", 300, y + 54, "s", 100, "right", { .7, .74, .85 })
   for k, p in ipairs(rows) do
     local yy = y + 74 + (k - 1) * 34
     local wp = w.players[p.id]
     S.robot(p.id, 4, p.id == st.winner, 136, yy - 4, 2, game.t)
-    S.text(p.name, 178, yy, "m", 160, "left", p.id == s.me and { 1, .9, .5 } or nil)
+    S.text(L.who(p), 178, yy, "m", 196, "left", p.id == s.me and { 1, .9, .5 } or nil)
     S.text(tostring(kills(p)), 300, yy, "m", 100, "right")
     S.text(tostring(dm and (wp and wp.deaths or 0) or p.wins), 410, yy, "m", 96, "right")
   end
-  S.text(st.phase == "match" and (s.isHost and "A volta para a sala" or "Voltando para a sala...") or "Próxima rodada em instantes...",
+  S.text(st.phase == "match" and (s.isHost and L "A volta para a sala" or L "Voltando para a sala...") or L "Próxima rodada em instantes...",
     120, y + h - 32, "s", 400, "center", { .8, .84, .95 })
 end
 
@@ -119,16 +121,16 @@ function Hud.draw(game, w, s)
   end
   local left = (w.mode == "dm" and World.DM_TICKS or World.SHRINK_AT) - math.max(0, w.tick)
   local late = w.mode == "last" and left <= 0
-  S.text(late and "FECHANDO!" or clock(left), 220, 5, "m", 200, "center",
+  S.text(late and L "FECHANDO!" or clock(left), 220, 5, "m", 200, "center",
     left < 600 and floor(game.t * 3) % 2 == 0 and { 1, .45, .35 } or nil)
   if w.mode == "dm" then
     local best = -99
     for _, q in pairs(w.players) do if not q.gone then best = math.max(best, q.kills or 0) end end
-    S.text(("Abates %d   Líder %d"):format(me and me.kills or 0, best), 400, 8, "s", 232, "right")
+    S.text(L "Abates %d   Líder %d":format(me and me.kills or 0, best), 400, 8, "s", 232, "right")
   else
     local n = 0
     for _, q in pairs(w.players) do if q.alive then n = n + 1 end end
-    S.text(("Rodada %d   Vivos %d"):format(s.state.round, n), 400, 8, "s", 232, "right")
+    S.text(L "Rodada %d   Vivos %d":format(s.state.round, n), 400, 8, "s", 232, "right")
   end
   minimap(game, w, s.me)
   for k, f in ipairs(game.feed) do
@@ -137,15 +139,15 @@ function Hud.draw(game, w, s)
 
   if s.state.phase == "round" or s.state.phase == "match" then return scoreboard(game, w, s) end
   if game.count and game.count > 0 then S.text(tostring(game.count), 0, 190, "xl", 640, "center", { 1, .83, .25 })
-  elseif game.goAt and game.t - game.goAt < .8 and w.tick < 120 then S.text("VAI!", 0, 190, "xl", 640, "center", { 1, .83, .25 })
+  elseif game.goAt and game.t - game.goAt < .8 and w.tick < 120 then S.text(L "VAI!", 0, 190, "xl", 640, "center", { 1, .83, .25 })
   elseif game.hurryAt and game.t - game.hurryAt < 2.5 then
-    S.text("A arena está fechando!", 0, 200, "l", 640, "center", { 1, .45, .35 })
+    S.text(L "A arena está fechando!", 0, 200, "l", 640, "center", { 1, .45, .35 })
   end
-  if not me then S.text("Você entra na próxima rodada", 0, 420, "m", 640, "center", { 1, .8, .5 })
+  if not me then S.text(L "Você entra na próxima rodada", 0, 420, "m", 640, "center", { 1, .8, .5 })
   elseif not me.alive and w.mode == "dm" then
-    S.text("Voltando em " .. math.max(1, math.ceil((me.respawn or 0) / 60)), 0, 300, "l", 640, "center")
+    S.text(L "Voltando em %d":format(math.max(1, math.ceil((me.respawn or 0) / 60))), 0, 300, "l", 640, "center")
   elseif game.watch and w.players[game.watch] then
-    S.text("Assistindo " .. game:name(game.watch) .. "    A troca", 0, 448, "s", 500, "center", { .8, .84, .95 })
+    S.text(L "Assistindo %s    A troca":format(game:name(game.watch)), 0, 448, "s", 500, "center", { .8, .84, .95 })
   end
 end
 return Hud

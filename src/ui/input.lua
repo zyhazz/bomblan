@@ -1,6 +1,7 @@
 -- Turns keyboard, gamepad, hat and stick into the same set of buttons.
 -- down[b]: held; hit[b]: pressed this frame (with repeat for directions and del).
 local Config = require "src.config"
+local L = require "src.lang"
 local Input = { down = {}, hit = {}, order = {}, last = "-", held = {} }
 local pressed, since = {}, {}
 local DIRS = { left = 1, right = 2, up = 3, down = 4 }
@@ -27,7 +28,7 @@ function Input.pad(b, on)
 end
 function Input.raw(j, b, on)
   if j:isGamepad() then return end
-  if on then Input.last = "botão " .. b end
+  if on then Input.last = L "botão %d":format(b) end
   -- button numbers of "muOS-Keys", in case SDL has no mapping for it
   local x = ({ [4] = "a", [5] = "b", [6] = "del", [7] = "del", [8] = "l", [9] = "r", [10] = "select", [11] = "start" })[b]
   if Config.swap and (x == "a" or x == "b") then x = x == "a" and "b" or "a" end

@@ -1,5 +1,6 @@
 local S = require "src.ui.sprites"
 local U = require "src.ui.widgets"
+local L = require "src.lang"
 local Scene = require "src.scene"
 local Config = require "src.config"
 local Server = require "src.net.server"
@@ -22,10 +23,10 @@ function M.new(msg)
   Scene.leave()
   local self = setmetatable({ t = 0, msg = msg }, M)
   self.list = U.list {
-    { label = "Criar sala", ok = function() self.msg = M.host() end },
-    { label = "Entrar em uma sala", ok = function() Scene.go("rooms") end },
-    { label = "Opções", ok = function() Scene.go("options") end },
-    { label = "Sair", ok = function() love.event.quit() end },
+    { label = L "Criar sala", ok = function() self.msg = M.host() end },
+    { label = L "Entrar em uma sala", ok = function() Scene.go("rooms") end },
+    { label = L "Opções", ok = function() Scene.go("options") end },
+    { label = L "Sair", ok = function() love.event.quit() end },
   }
   return self
 end
@@ -41,7 +42,7 @@ function M:draw()
   end
   U.panel(150, 222, 340, 164)
   self.list:draw(162, 238, 316)
-  if self.msg then S.text(self.msg, 20, 402, "m", 600, "center", { 1, .55, .45 }) end
-  U.hint("A escolhe    Select+Start sai do jogo")
+  if self.msg then S.text(L(self.msg), 20, 402, "m", 600, "center", { 1, .55, .45 }) end
+  U.hint(L "A escolhe    Select+Start sai do jogo")
 end
 return M
