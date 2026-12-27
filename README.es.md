@@ -12,7 +12,7 @@ grandes con desplazamiento. App nativa para consolas Anbernic con MustardOS (muO
 | ![Partida con una explosión en cruz y objetos en el suelo](docs/es/partida.png) | ![Muros ocupando los bordes de la arena](docs/es/arena-cerrandose.png) |
 | Partida | La arena se cierra en el modo Último vivo |
 
-Probado en RG40XX H (2601.0 Jacaranda) y RG35XX H (2508.4 Loose Goose).
+Probado en RG40XX H (2601.0 Jacaranda, 2612 Supernova) y RG35XX H (2508.4 Loose Goose).
 
 ## Jugar
 1. Conecta todas las consolas al mismo Wi-Fi.

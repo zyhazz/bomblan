@@ -12,7 +12,7 @@ grandes que rolam. App nativo para Anbernic com MustardOS (muOS).
 | ![Partida com uma explosão em cruz e itens no chão](docs/partida.png) | ![Paredes ocupando as bordas da arena](docs/arena-fechando.png) |
 | Partida | Arena fechando no modo Último vivo |
 
-Testado em RG40XX H (2601.0 Jacaranda) e RG35XX H (2508.4 Loose Goose).
+Testado em RG40XX H (2601.0 Jacaranda, 2612 Supernova) e RG35XX H (2508.4 Loose Goose).
 
 ## Jogar
 1. Todos os aparelhos no mesmo Wi-Fi.

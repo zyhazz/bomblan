@@ -12,7 +12,7 @@ large scrolling maps. Native app for Anbernic handhelds running MustardOS (muOS)
 | ![Match with a cross-shaped explosion and items on the ground](docs/en/match.png) | ![Walls filling the edges of the arena](docs/en/closing.png) |
 | Match | Arena closing in Last alive mode |
 
-Tested on the RG40XX H (2601.0 Jacaranda) and RG35XX H (2508.4 Loose Goose).
+Tested on the RG40XX H (2601.0 Jacaranda, 2612 Supernova) and RG35XX H (2508.4 Loose Goose).
 
 ## Play
 1. Connect all devices to the same Wi-Fi.
